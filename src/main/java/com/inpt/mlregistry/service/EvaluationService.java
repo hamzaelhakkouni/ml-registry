@@ -14,6 +14,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class EvaluationService {
@@ -31,8 +32,21 @@ public class EvaluationService {
     public Evaluation convertEvaluationCreationToevaluation(EvaluationCreateDTO e) {
         Evaluation evaluation = new Evaluation();
 
-        User author = userDao.findById(e.getAuthor()).orElse(null);
-        Model model = modelDao.findById(e.getModel()).orElse(null);
+        if (e == null) {
+            throw new IllegalArgumentException("Les données de l'évaluation sont obligatoires");
+        }
+
+        if (e.getMetric() == null || e.getMetric().isBlank()
+                || e.getDatasetName() == null || e.getDatasetName().isBlank()
+                || e.getAuthor() == null || e.getAuthor().isBlank()
+                || e.getModel() == null || e.getModel().isBlank()) {
+            throw new IllegalArgumentException("Les champs obligatoires sont manquants");
+        }
+
+        User author = userDao.findById(e.getAuthor())
+                .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable"));
+        Model model = modelDao.findById(e.getModel())
+                .orElseThrow(() -> new IllegalArgumentException("Modèle introuvable"));
 
         evaluation.setMetric(e.getMetric());
         evaluation.setValue(e.getValue());
@@ -44,6 +58,7 @@ public class EvaluationService {
         return evaluation;
     }
 
+    @Transactional(readOnly = true)
     public Page<Evaluation> getAllEvaluation(int page, int size) {
         Pageable pageable = PageRequest.of(
                 page,
@@ -54,6 +69,7 @@ public class EvaluationService {
         return dao.findAll(pageable);
     }
 
+    @Transactional(readOnly = true)
     public Page<Evaluation> getAllEvaluationByModel(int page, int size, String id) {
         Pageable pageable = PageRequest.of(
                 page,
@@ -64,6 +80,7 @@ public class EvaluationService {
         return dao.findByModel_Id(id, pageable);
     }
 
+    @Transactional(readOnly = true)
     public Page<Evaluation> getAllEvaluationByUser(int page, int size, String id) {
         Pageable pageable = PageRequest.of(
                 page,

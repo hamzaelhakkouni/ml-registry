@@ -15,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ModelService {
@@ -73,6 +74,7 @@ public class ModelService {
         return dto;
     }
 
+    @Transactional(readOnly = true)
     public Page<ModelPreviewDTO> getAllModels(int page, int size) {
         Pageable pageable = PageRequest.of(
                 page,
@@ -84,6 +86,7 @@ public class ModelService {
         return models.map(this::convertToPreview);
     }
 
+    @Transactional(readOnly = true)
     public Page<ModelPreviewDTO> findByUserId(String id, int page, int size) {
         Pageable pageable = PageRequest.of(
                 page,
@@ -95,6 +98,7 @@ public class ModelService {
         return models.map(this::convertToPreview);
     }
 
+    @Transactional(readOnly = true)
     public Page<ModelPreviewDTO> findModelByTag(String tag, int page, int size) {
         Pageable pageable = PageRequest.of(
                 page,
@@ -106,6 +110,7 @@ public class ModelService {
         return models.map(this::convertToPreview);
     }
 
+    @Transactional(readOnly = true)
     public ModelFullDTO findModelById(String id) {
         Model model = modelDao.findById(id).orElse(null);
 
@@ -117,6 +122,10 @@ public class ModelService {
     }
 
     public ModelFullDTO createModel(ModelCreateDTO m) throws Exception {
+        if (m == null) {
+            throw new Exception("Les données du modèle sont obligatoires");
+        }
+
         Model model = new Model();
 
         if (m.getOwnerId() != null &&
@@ -147,6 +156,10 @@ public class ModelService {
     }
 
     public ModelFullDTO updateModelById(ModelCreateDTO m, String id) {
+        if (m == null) {
+            return null;
+        }
+
         Model model = modelDao.findById(id).orElse(null);
 
         if (model == null) {

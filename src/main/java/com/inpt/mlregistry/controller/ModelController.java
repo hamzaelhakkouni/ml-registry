@@ -32,7 +32,7 @@ public class ModelController {
         Page<ModelPreviewDTO> models = modelService.findByUserId(id , 0 , 10);
         return ResponseEntity.ok(models);
     }
-    @GetMapping("tags/{tag}")
+    @GetMapping("/tags/{tag}")
     public ResponseEntity<Page<ModelPreviewDTO>> getModelsByTags(@PathVariable String tag){
         Page<ModelPreviewDTO> models = modelService.findModelByTag(tag , 0 , 10);
         return ResponseEntity.ok(models);

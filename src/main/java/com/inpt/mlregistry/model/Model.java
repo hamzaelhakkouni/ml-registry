@@ -31,7 +31,7 @@ public class Model {
 
     private Integer downloads = 0;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
             name = "model_tags",
             joinColumns = @JoinColumn(name = "model_id")

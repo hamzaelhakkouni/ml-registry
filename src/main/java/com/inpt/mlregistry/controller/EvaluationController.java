@@ -5,10 +5,9 @@ import com.inpt.mlregistry.model.Evaluation;
 import com.inpt.mlregistry.service.EvaluationService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-@Controller
+@RestController
 @RequestMapping("/api/evaluations")
 public class EvaluationController {
     private EvaluationService ev ;
@@ -32,7 +31,7 @@ public class EvaluationController {
 
         return ResponseEntity.status(201).body(ev.createEvaluation(evc));
     }
-    @DeleteMapping("/ {id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteEvaluation (@PathVariable String id){
         return ResponseEntity.ok(ev.deleteEvaluation(id));
     }
