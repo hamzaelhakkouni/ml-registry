@@ -49,3 +49,17 @@ jobs:
           tags: |
             ghcr.io/hamzaelhakkouni/ml-registry:latest
             ghcr.io/hamzaelhakkouni/ml-registry:${{ github.sha }}
+  deploy:
+    needs: build-and-publish
+    runs-on: self-hosted
+
+    steps:
+      - name: Login to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Deploy application
+        run: |
+          docker pull ghcr.io/hamzaelhakkouni/ml-registry:${{ github.sha }}
+          docker stop ml-registry || true
+          docker rm ml-registry || true
+          docker run -d --name ml-registry --restart unless-stopped -p 8080:8080 ghcr.io/hamzaelhakkouni/ml-registry:${{ github.sha }}
