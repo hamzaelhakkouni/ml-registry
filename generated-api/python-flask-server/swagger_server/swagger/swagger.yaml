@@ -1,0 +1,5385 @@
+openapi: 3.0.1
+info:
+  title: ML Registry REST API
+  description: |
+    API REST enrichie pour le registre de modèles Machine Learning (Master Data et IA - INPT).
+
+    Fonctionnalités avancées :
+    - Pagination, tri, filtrage (framework, tag, owner, downloads, métrique...) et recherche
+    - Versionnement de l'API via 2 techniques : URI (`/api/v1/...`, `/api/v2/...`) et en-tête HTTP (`X-API-Version: 1` ou `2`)
+    - Négociation de contenu (`Accept` avec coefficients `q`) : `application/json`, `application/hal+json`, `application/xml`, `text/csv`
+    - Politique CORS explicite (origines autorisées configurables)
+    - Mise en cache HTTP (`Cache-Control`, `ETag`/`If-None-Match`, `Last-Modified`/`If-Modified-Since`, `Expires`, `Vary`)
+    - Compression HTTP GET (`Accept-Encoding` avec coefficients `q`) : `gzip`, `deflate`
+    - Internationalisation (`Accept-Language: fr|en` ou `?lang=fr|en`) incluant le format des dates
+    - Niveau 3 de Richardson (HATEOAS) avec liens `_links`
+  contact:
+    name: Hamza El Hakkouni
+    url: https://github.com/hamzaelhakkouni/ml-registry
+  license:
+    name: MIT
+  version: 2.0.0
+servers:
+- url: http://localhost:8080
+  description: Local server
+tags:
+- name: Evaluations
+  description: Gestion des évaluations de modèles (v1 & v2)
+- name: Users
+  description: "Gestion des utilisateurs avec pagination, tri, filtrage, recherche,\
+    \ HATEOAS et versionnement (v1 & v2)"
+- name: Evaluations
+  description: "Gestion des évaluations de modèles ML avec pagination, tri, filtrage,\
+    \ recherche, HATEOAS et versionnement (v1 & v2)"
+- name: Root
+  description: Point d'entrée HATEOAS de l'API (Niveau 3 de Richardson)
+- name: Users
+  description: Gestion des utilisateurs (v1 & v2)
+- name: Models
+  description: Gestion des modèles ML (v1 & v2)
+- name: Models
+  description: "Gestion des modèles ML avec pagination, tri, filtrage (framework,\
+    \ tag, métrique, owner, downloads), recherche, HATEOAS et versionnement (v1 &\
+    \ v2)"
+- name: Root
+  description: Point d'entrée HATEOAS de l'API
+paths:
+  /api/users/{id}:
+    get:
+      tags:
+      - Users
+      summary: "Récupérer un utilisateur par ID (v2 via en-tête X-API-Version: 2)"
+      operationId: get_users_by_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: X_API_Version
+        in: header
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          enum:
+          - "2"
+      responses:
+        "200":
+          description: Utilisateur trouvé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/inline_response_200"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/inline_response_200"
+        "304":
+          description: Non modifié (cache HTTP)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+        "404":
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+    put:
+      tags:
+      - Users
+      summary: Mettre à jour un utilisateur
+      operationId: update_user
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+        required: true
+      responses:
+        "200":
+          description: Utilisateur mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+        "404":
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+    delete:
+      tags:
+      - Users
+      summary: Supprimer un utilisateur
+      operationId: delete_user
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Utilisateur supprimé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+        "404":
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+  /api/v1/users/{id}:
+    get:
+      tags:
+      - Users
+      summary: Récupérer un utilisateur par ID (v1 / défaut)
+      operationId: get_users_by_id_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Utilisateur trouvé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+        "304":
+          description: Non modifié (cache HTTP)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+        "404":
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+    put:
+      tags:
+      - Users
+      summary: Mettre à jour un utilisateur
+      operationId: update_user_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+        required: true
+      responses:
+        "200":
+          description: Utilisateur mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+        "404":
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+    delete:
+      tags:
+      - Users
+      summary: Supprimer un utilisateur
+      operationId: delete_user_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Utilisateur supprimé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+        "404":
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+  /api/v2/users/{id}:
+    get:
+      tags:
+      - Users
+      summary: Récupérer un utilisateur par ID (v2 via URI)
+      operationId: get_user_by_id_v2_uri
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUserV2DTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUserV2DTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUserV2DTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUserV2DTO"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+    put:
+      tags:
+      - Users
+      summary: Mettre à jour un utilisateur
+      operationId: update_user_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+        required: true
+      responses:
+        "200":
+          description: Utilisateur mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+        "404":
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+    delete:
+      tags:
+      - Users
+      summary: Supprimer un utilisateur
+      operationId: delete_user_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Utilisateur supprimé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+        "404":
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+  /api/v2/models/{id}:
+    get:
+      tags:
+      - Models
+      summary: Récupérer un modèle ML par ID (v2 via URI)
+      operationId: get_model_by_id_v2_uri
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelV2DTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelV2DTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelV2DTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelV2DTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+    put:
+      tags:
+      - Models
+      summary: Mettre à jour un modèle ML
+      operationId: update_model
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelCreateDTO"
+        required: true
+      responses:
+        "200":
+          description: Modèle mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "404":
+          description: Modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+    delete:
+      tags:
+      - Models
+      summary: Supprimer un modèle ML
+      operationId: delete_model
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Modèle supprimé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+        "404":
+          description: Modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/v1/models/{id}:
+    get:
+      tags:
+      - Models
+      summary: Récupérer un modèle ML par ID (v1 / défaut)
+      operationId: get_model_by_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Modèle trouvé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "304":
+          description: Non modifié (cache HTTP)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "404":
+          description: Modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+    put:
+      tags:
+      - Models
+      summary: Mettre à jour un modèle ML
+      operationId: update_model_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelCreateDTO"
+        required: true
+      responses:
+        "200":
+          description: Modèle mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "404":
+          description: Modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+    delete:
+      tags:
+      - Models
+      summary: Supprimer un modèle ML
+      operationId: delete_model_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Modèle supprimé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+        "404":
+          description: Modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/models/{id}:
+    get:
+      tags:
+      - Models
+      summary: "Récupérer un modèle ML par ID (v2 via en-tête X-API-Version: 2)"
+      operationId: get_model_by_id_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: X_API_Version
+        in: header
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          enum:
+          - "2"
+      responses:
+        "200":
+          description: Modèle trouvé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_1"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_1"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_1"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_1"
+        "304":
+          description: Non modifié (cache HTTP)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "404":
+          description: Modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+    put:
+      tags:
+      - Models
+      summary: Mettre à jour un modèle ML
+      operationId: update_model_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelCreateDTO"
+        required: true
+      responses:
+        "200":
+          description: Modèle mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "404":
+          description: Modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+    delete:
+      tags:
+      - Models
+      summary: Supprimer un modèle ML
+      operationId: delete_model_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Modèle supprimé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+        "404":
+          description: Modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/v2/users:
+    get:
+      tags:
+      - Users
+      summary: Lister les utilisateurs (v2 via URI)
+      description: "Retourne un format enrichi v2 avec fullName, modelCount et evaluationCount."
+      operationId: get_all_users_v2_uri
+      parameters:
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: registerDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      - name: organization
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: city
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: country
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUserV2DTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUserV2DTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUserV2DTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUserV2DTO"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+    post:
+      tags:
+      - Users
+      summary: Créer un utilisateur
+      operationId: create_user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+        required: true
+      responses:
+        "201":
+          description: Utilisateur créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+        "400":
+          description: Champs obligatoires manquants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+  /api/users:
+    get:
+      tags:
+      - Users
+      summary: "Lister les utilisateurs (v2 via en-tête X-API-Version: 2)"
+      description: "Supporte pagination, tri, filtrage (organization, city, country)\
+        \ et recherche (firstName, lastName, email). Versionnement via /api/v1/users\
+        \ ou en-tête X-API-Version: 1."
+      operationId: get_all_users
+      parameters:
+      - name: page
+        in: query
+        description: Numéro de page (0-based)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        description: Taille de la page (1-100)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        description: "Champ de tri : registerDate, firstName, lastName, email, organization,\
+          \ dateOfBirth"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: registerDate
+      - name: direction
+        in: query
+        description: "Direction : asc ou desc"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      - name: organization
+        in: query
+        description: Filtre par organisation
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: city
+        in: query
+        description: Filtre par ville
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: country
+        in: query
+        description: Filtre par pays
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: "Recherche sur nom, prénom ou email"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: X_API_Version
+        in: header
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          enum:
+          - "2"
+      responses:
+        "200":
+          description: Liste paginée retournée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_2"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_2"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_2"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_2"
+        "304":
+          description: Non modifié (cache HTTP)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+        "400":
+          description: Paramètre de tri invalide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+    post:
+      tags:
+      - Users
+      summary: Créer un utilisateur
+      operationId: create_user_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+        required: true
+      responses:
+        "201":
+          description: Utilisateur créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+        "400":
+          description: Champs obligatoires manquants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+  /api/v1/users:
+    get:
+      tags:
+      - Users
+      summary: Lister les utilisateurs (v1 / défaut)
+      description: "Supporte pagination, tri, filtrage (organization, city, country)\
+        \ et recherche (firstName, lastName, email). Versionnement via /api/v1/users\
+        \ ou en-tête X-API-Version: 1."
+      operationId: get_all_users_1
+      parameters:
+      - name: page
+        in: query
+        description: Numéro de page (0-based)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        description: Taille de la page (1-100)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        description: "Champ de tri : registerDate, firstName, lastName, email, organization,\
+          \ dateOfBirth"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: registerDate
+      - name: direction
+        in: query
+        description: "Direction : asc ou desc"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      - name: organization
+        in: query
+        description: Filtre par organisation
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: city
+        in: query
+        description: Filtre par ville
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: country
+        in: query
+        description: Filtre par pays
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: "Recherche sur nom, prénom ou email"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Liste paginée retournée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+        "304":
+          description: Non modifié (cache HTTP)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+        "400":
+          description: Paramètre de tri invalide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelUser"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+    post:
+      tags:
+      - Users
+      summary: Créer un utilisateur
+      operationId: create_user_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+        required: true
+      responses:
+        "201":
+          description: Utilisateur créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+        "400":
+          description: Champs obligatoires manquants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelUser"
+      x-openapi-router-controller: swagger_server.controllers.users_controller
+  /api/models:
+    get:
+      tags:
+      - Models
+      summary: "Lister les modèles ML (v2 via en-tête X-API-Version: 2)"
+      description: "Supporte pagination, tri, filtrage (framework, tag, ownerId, minDownloads,\
+        \ metric, minMetricValue) et recherche (nom ou description). Versionnement\
+        \ via /api/v1/models ou en-tête X-API-Version: 1."
+      operationId: get_all_models
+      parameters:
+      - name: page
+        in: query
+        description: Numéro de page (0-based)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        description: Taille de la page (1-100)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        description: "Champ de tri : publishDate, name, framework, version, downloads"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        description: "Direction : asc ou desc"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      - name: framework
+        in: query
+        description: "Filtre par framework (ex: pytorch, sklearn, tensorflow, xgboost)"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: tag
+        in: query
+        description: Filtre par tag
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: ownerId
+        in: query
+        description: Filtre par identifiant du propriétaire
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: minDownloads
+        in: query
+        description: Nombre minimal de téléchargements
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+      - name: metric
+        in: query
+        description: "Filtre par métrique d'évaluation (ex: accuracy, f1, auc, rmse,\
+          \ mae)"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: minMetricValue
+        in: query
+        description: Valeur minimale pour la métrique
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: number
+          format: float
+      - name: search
+        in: query
+        description: Recherche sur le nom ou la description
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: X_API_Version
+        in: header
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          enum:
+          - "2"
+      responses:
+        "200":
+          description: Liste paginée retournée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_3"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_3"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_3"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_3"
+        "304":
+          description: Non modifié (cache HTTP)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+        "400":
+          description: Paramètre de tri invalide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+    post:
+      tags:
+      - Models
+      summary: Créer un modèle ML
+      operationId: create_model
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelCreateDTO"
+        required: true
+      responses:
+        "201":
+          description: Modèle créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "400":
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "404":
+          description: Propriétaire introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/v1/models:
+    get:
+      tags:
+      - Models
+      summary: Lister les modèles ML (v1 / défaut)
+      description: "Supporte pagination, tri, filtrage (framework, tag, ownerId, minDownloads,\
+        \ metric, minMetricValue) et recherche (nom ou description). Versionnement\
+        \ via /api/v1/models ou en-tête X-API-Version: 1."
+      operationId: get_all_models_1
+      parameters:
+      - name: page
+        in: query
+        description: Numéro de page (0-based)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        description: Taille de la page (1-100)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        description: "Champ de tri : publishDate, name, framework, version, downloads"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        description: "Direction : asc ou desc"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      - name: framework
+        in: query
+        description: "Filtre par framework (ex: pytorch, sklearn, tensorflow, xgboost)"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: tag
+        in: query
+        description: Filtre par tag
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: ownerId
+        in: query
+        description: Filtre par identifiant du propriétaire
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: minDownloads
+        in: query
+        description: Nombre minimal de téléchargements
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+      - name: metric
+        in: query
+        description: "Filtre par métrique d'évaluation (ex: accuracy, f1, auc, rmse,\
+          \ mae)"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: minMetricValue
+        in: query
+        description: Valeur minimale pour la métrique
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: number
+          format: float
+      - name: search
+        in: query
+        description: Recherche sur le nom ou la description
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Liste paginée retournée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+        "304":
+          description: Non modifié (cache HTTP)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+        "400":
+          description: Paramètre de tri invalide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+    post:
+      tags:
+      - Models
+      summary: Créer un modèle ML
+      operationId: create_model_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelCreateDTO"
+        required: true
+      responses:
+        "201":
+          description: Modèle créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "400":
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "404":
+          description: Propriétaire introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/v2/models:
+    get:
+      tags:
+      - Models
+      summary: Lister les modèles ML (v2 via URI)
+      description: "Format enrichi v2 incluant apiVersion, description complète, evaluationCount\
+        \ et bestMetrics."
+      operationId: get_all_models_v2_uri
+      parameters:
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      - name: framework
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: tag
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: ownerId
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: minDownloads
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+      - name: metric
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: minMetricValue
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: number
+          format: float
+      - name: search
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelV2DTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelV2DTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelV2DTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelV2DTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+    post:
+      tags:
+      - Models
+      summary: Créer un modèle ML
+      operationId: create_model_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelCreateDTO"
+        required: true
+      responses:
+        "201":
+          description: Modèle créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "400":
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+        "404":
+          description: Propriétaire introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelModelFullDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/evaluations:
+    get:
+      tags:
+      - Evaluations
+      summary: "Lister les évaluations (v2 via en-tête X-API-Version: 2)"
+      description: "Supporte pagination, tri, filtrage (metric, datasetName, minValue,\
+        \ maxValue, modelId, authorId) et recherche (comment, datasetName, metric)."
+      operationId: get_all_evaluation
+      parameters:
+      - name: page
+        in: query
+        description: Numéro de page (0-based)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        description: Taille de la page (1-100)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        description: "Champ de tri : publishDate, metric, value, datasetName"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        description: "Direction : asc ou desc"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      - name: metric
+        in: query
+        description: "Filtre par métrique (ex: accuracy, f1, auc, rmse, mae)"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: datasetName
+        in: query
+        description: Filtre par dataset
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: minValue
+        in: query
+        description: Valeur minimale
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: number
+          format: float
+      - name: maxValue
+        in: query
+        description: Valeur maximale
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: number
+          format: float
+      - name: modelId
+        in: query
+        description: Filtre par ID modèle
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: authorId
+        in: query
+        description: Filtre par ID auteur
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: "Recherche sur commentaire, dataset ou métrique"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: X_API_Version
+        in: header
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          enum:
+          - "2"
+      responses:
+        "200":
+          description: Liste paginée retournée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_4"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_4"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_4"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_4"
+        "304":
+          description: Non modifié (cache HTTP)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+        "400":
+          description: Paramètre de tri invalide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+    post:
+      tags:
+      - Evaluations
+      summary: Créer une évaluation
+      operationId: create_evaluation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EvaluationCreateDTO"
+        required: true
+      responses:
+        "201":
+          description: Évaluation créée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+        "400":
+          description: Champs obligatoires manquants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+        "404":
+          description: Auteur ou modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/v2/evaluations:
+    get:
+      tags:
+      - Evaluations
+      summary: Lister les évaluations (v2 via URI)
+      description: "Format enrichi v2 avec modelId, modelName, modelFramework et author\
+        \ compact."
+      operationId: get_all_evaluation_v2_uri
+      parameters:
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      - name: metric
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: datasetName
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: minValue
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: number
+          format: float
+      - name: maxValue
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: number
+          format: float
+      - name: modelId
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: authorId
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluationV2DTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluationV2DTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluationV2DTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluationV2DTO"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+    post:
+      tags:
+      - Evaluations
+      summary: Créer une évaluation
+      operationId: create_evaluation_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EvaluationCreateDTO"
+        required: true
+      responses:
+        "201":
+          description: Évaluation créée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+        "400":
+          description: Champs obligatoires manquants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+        "404":
+          description: Auteur ou modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/v1/evaluations:
+    get:
+      tags:
+      - Evaluations
+      summary: Lister les évaluations (v1 / défaut)
+      description: "Supporte pagination, tri, filtrage (metric, datasetName, minValue,\
+        \ maxValue, modelId, authorId) et recherche (comment, datasetName, metric)."
+      operationId: get_all_evaluation_1
+      parameters:
+      - name: page
+        in: query
+        description: Numéro de page (0-based)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        description: Taille de la page (1-100)
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        description: "Champ de tri : publishDate, metric, value, datasetName"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        description: "Direction : asc ou desc"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      - name: metric
+        in: query
+        description: "Filtre par métrique (ex: accuracy, f1, auc, rmse, mae)"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: datasetName
+        in: query
+        description: Filtre par dataset
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: minValue
+        in: query
+        description: Valeur minimale
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: number
+          format: float
+      - name: maxValue
+        in: query
+        description: Valeur maximale
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: number
+          format: float
+      - name: modelId
+        in: query
+        description: Filtre par ID modèle
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: authorId
+        in: query
+        description: Filtre par ID auteur
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: "Recherche sur commentaire, dataset ou métrique"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Liste paginée retournée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+        "304":
+          description: Non modifié (cache HTTP)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+        "400":
+          description: Paramètre de tri invalide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+    post:
+      tags:
+      - Evaluations
+      summary: Créer une évaluation
+      operationId: create_evaluation_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EvaluationCreateDTO"
+        required: true
+      responses:
+        "201":
+          description: Évaluation créée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+        "400":
+          description: Champs obligatoires manquants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+        "404":
+          description: Auteur ou modèle introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api:
+    get:
+      tags:
+      - Root
+      summary: Point d'entrée de l'API (v1 / défaut)
+      description: "Retourne les liens hypermédias vers les ressources principales\
+        \ (users, models, evaluations, Swagger UI, OpenAPI)."
+      operationId: root_v2_header
+      parameters:
+      - name: X_API_Version
+        in: header
+        description: Version de l'API (2)
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          enum:
+          - "2"
+        example: 2
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+      x-openapi-router-controller: swagger_server.controllers.root_controller
+  /api/v2:
+    get:
+      tags:
+      - Root
+      summary: Point d'entrée de l'API (v2 via URI)
+      operationId: root_v2_uri
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+      x-openapi-router-controller: swagger_server.controllers.root_controller
+  /api/v2/evaluations/{id}:
+    get:
+      tags:
+      - Evaluations
+      summary: Récupérer une évaluation par ID (v2 via URI)
+      operationId: get_evaluation_by_id_v2_uri
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluationV2DTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluationV2DTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluationV2DTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluationV2DTO"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+    delete:
+      tags:
+      - Evaluations
+      summary: Supprimer une évaluation
+      operationId: delete_evaluation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Évaluation supprimée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+        "404":
+          description: Évaluation introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/v1/models/user/{id}:
+    get:
+      tags:
+      - Models
+      summary: Lister les modèles d'un utilisateur
+      operationId: get_user_models
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/models/user/{id}:
+    get:
+      tags:
+      - Models
+      summary: Lister les modèles d'un utilisateur
+      operationId: get_user_models_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/v2/models/user/{id}:
+    get:
+      tags:
+      - Models
+      summary: Lister les modèles d'un utilisateur
+      operationId: get_user_models_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/v1/models/tags/{tag}:
+    get:
+      tags:
+      - Models
+      summary: Lister les modèles par tag
+      operationId: get_models_by_tags
+      parameters:
+      - name: tag
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/models/tags/{tag}:
+    get:
+      tags:
+      - Models
+      summary: Lister les modèles par tag
+      operationId: get_models_by_tags_1
+      parameters:
+      - name: tag
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/v2/models/tags/{tag}:
+    get:
+      tags:
+      - Models
+      summary: Lister les modèles par tag
+      operationId: get_models_by_tags_2
+      parameters:
+      - name: tag
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+      x-openapi-router-controller: swagger_server.controllers.models_controller
+  /api/v1/evaluations/{id}:
+    get:
+      tags:
+      - Evaluations
+      summary: Récupérer une évaluation par ID (v1 / défaut)
+      operationId: get_evaluation_by_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Évaluation trouvée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+        "404":
+          description: Évaluation introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+    delete:
+      tags:
+      - Evaluations
+      summary: Supprimer une évaluation
+      operationId: delete_evaluation_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Évaluation supprimée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+        "404":
+          description: Évaluation introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/evaluations/{id}:
+    get:
+      tags:
+      - Evaluations
+      summary: "Récupérer une évaluation par ID (v2 via en-tête X-API-Version: 2)"
+      operationId: get_evaluation_by_id_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: X_API_Version
+        in: header
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          enum:
+          - "2"
+      responses:
+        "200":
+          description: Évaluation trouvée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_5"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_5"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_5"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/inline_response_200_5"
+        "404":
+          description: Évaluation introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+    delete:
+      tags:
+      - Evaluations
+      summary: Supprimer une évaluation
+      operationId: delete_evaluation_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Évaluation supprimée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+        "404":
+          description: Évaluation introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringString"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/v2/evaluations/users/{id}:
+    get:
+      tags:
+      - Evaluations
+      summary: Lister les évaluations d'un utilisateur
+      operationId: get_evaluation_by_user
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/evaluations/users/{id}:
+    get:
+      tags:
+      - Evaluations
+      summary: Lister les évaluations d'un utilisateur
+      operationId: get_evaluation_by_user_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/v1/evaluations/users/{id}:
+    get:
+      tags:
+      - Evaluations
+      summary: Lister les évaluations d'un utilisateur
+      operationId: get_evaluation_by_user_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/v1/evaluations/models/{id}:
+    get:
+      tags:
+      - Evaluations
+      summary: Lister les évaluations d'un modèle
+      operationId: get_evaluation_by_model
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/v2/evaluations/models/{id}:
+    get:
+      tags:
+      - Evaluations
+      summary: Lister les évaluations d'un modèle
+      operationId: get_evaluation_by_model_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/evaluations/models/{id}:
+    get:
+      tags:
+      - Evaluations
+      summary: Lister les évaluations d'un modèle
+      operationId: get_evaluation_by_model_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: publishDate
+      - name: direction
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+      x-openapi-router-controller: swagger_server.controllers.evaluations_controller
+  /api/v1:
+    get:
+      tags:
+      - Root
+      summary: Point d'entrée de l'API (v1 / défaut)
+      description: "Retourne les liens hypermédias vers les ressources principales\
+        \ (users, models, evaluations, Swagger UI, OpenAPI)."
+      operationId: root_v1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/EntityModelMapStringObject"
+      x-openapi-router-controller: swagger_server.controllers.root_controller
+components:
+  schemas:
+    Location:
+      type: object
+      properties:
+        street:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        country:
+          type: string
+        timezone:
+          type: string
+      example:
+        country: country
+        city: city
+        street: street
+        timezone: timezone
+        state: state
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        organization:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        registerDate:
+          type: string
+          format: date-time
+        phone:
+          type: string
+        picture:
+          type: string
+        location:
+          $ref: "#/components/schemas/Location"
+      example:
+        firstName: firstName
+        lastName: lastName
+        phone: phone
+        organization: organization
+        dateOfBirth: 2000-01-23
+        location:
+          country: country
+          city: city
+          street: street
+          timezone: timezone
+          state: state
+        id: id
+        title: title
+        email: email
+        picture: picture
+        registerDate: 2000-01-23T04:56:07.000+00:00
+    EntityModelUser:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        organization:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        registerDate:
+          type: string
+          format: date-time
+        phone:
+          type: string
+        picture:
+          type: string
+        location:
+          $ref: "#/components/schemas/Location"
+        _links:
+          $ref: "#/components/schemas/Links"
+      example:
+        firstName: firstName
+        lastName: lastName
+        phone: phone
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        organization: organization
+        dateOfBirth: 2000-01-23
+        location:
+          country: country
+          city: city
+          street: street
+          timezone: timezone
+          state: state
+        id: id
+        title: title
+        email: email
+        picture: picture
+        registerDate: 2000-01-23T04:56:07.000+00:00
+    ModelCreateDTO:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        framework:
+          type: string
+        version:
+          type: string
+        artifactUrl:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        ownerId:
+          type: string
+    EntityModelModelFullDTO:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        framework:
+          type: string
+        version:
+          type: string
+        artifactUrl:
+          type: string
+        downloads:
+          type: integer
+          format: int32
+        tags:
+          type: array
+          items:
+            type: string
+        publishDate:
+          type: string
+          format: date-time
+        owner:
+          $ref: "#/components/schemas/UserPreview"
+        _links:
+          $ref: "#/components/schemas/Links"
+      example:
+        owner:
+          firstName: firstName
+          lastName: lastName
+          id: id
+          title: title
+          picture: picture
+        framework: framework
+        downloads: 0
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        name: name
+        publishDate: 2000-01-23T04:56:07.000+00:00
+        description: description
+        artifactUrl: artifactUrl
+        id: id
+        version: version
+        tags:
+        - tags
+        - tags
+    UserPreview:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        picture:
+          type: string
+      example:
+        firstName: firstName
+        lastName: lastName
+        id: id
+        title: title
+        picture: picture
+    EvaluationCreateDTO:
+      type: object
+      properties:
+        metric:
+          type: string
+        value:
+          type: number
+          format: float
+        datasetName:
+          type: string
+        comment:
+          type: string
+        author:
+          type: string
+        model:
+          type: string
+    EntityModelEvaluation:
+      type: object
+      properties:
+        id:
+          type: string
+        metric:
+          type: string
+        value:
+          type: number
+          format: float
+        datasetName:
+          type: string
+        comment:
+          type: string
+        author:
+          $ref: "#/components/schemas/User"
+        model:
+          $ref: "#/components/schemas/Model"
+        publishDate:
+          type: string
+          format: date-time
+        _links:
+          $ref: "#/components/schemas/Links"
+      example:
+        metric: metric
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        author:
+          firstName: firstName
+          lastName: lastName
+          phone: phone
+          organization: organization
+          dateOfBirth: 2000-01-23
+          location:
+            country: country
+            city: city
+            street: street
+            timezone: timezone
+            state: state
+          id: id
+          title: title
+          email: email
+          picture: picture
+          registerDate: 2000-01-23T04:56:07.000+00:00
+        datasetName: datasetName
+        publishDate: 2000-01-23T04:56:07.000+00:00
+        comment: comment
+        model:
+          owner: null
+          framework: framework
+          downloads: 6
+          name: name
+          publishDate: 2000-01-23T04:56:07.000+00:00
+          description: description
+          artifactUrl: artifactUrl
+          id: id
+          version: version
+          tags:
+          - tags
+          - tags
+        id: id
+        value: 0.8008282
+    Model:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        framework:
+          type: string
+        version:
+          type: string
+        artifactUrl:
+          type: string
+        downloads:
+          type: integer
+          format: int32
+        tags:
+          type: array
+          items:
+            type: string
+        publishDate:
+          type: string
+          format: date-time
+        owner:
+          $ref: "#/components/schemas/User"
+      example:
+        owner: null
+        framework: framework
+        downloads: 6
+        name: name
+        publishDate: 2000-01-23T04:56:07.000+00:00
+        description: description
+        artifactUrl: artifactUrl
+        id: id
+        version: version
+        tags:
+        - tags
+        - tags
+    EntityModelMapStringObject:
+      type: object
+      properties:
+        _links:
+          $ref: "#/components/schemas/Links"
+      example:
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+    EntityModelUserV2DTO:
+      type: object
+      properties:
+        id:
+          type: string
+        apiVersion:
+          type: string
+        title:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+        organization:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        registerDate:
+          type: string
+          format: date-time
+        phone:
+          type: string
+        picture:
+          type: string
+        location:
+          $ref: "#/components/schemas/Location"
+        modelCount:
+          type: integer
+          format: int64
+        evaluationCount:
+          type: integer
+          format: int64
+        _links:
+          $ref: "#/components/schemas/Links"
+      example:
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        fullName: fullName
+        dateOfBirth: 2000-01-23
+        title: title
+        modelCount: 0
+        picture: picture
+        apiVersion: apiVersion
+        evaluationCount: 6
+        phone: phone
+        organization: organization
+        location:
+          country: country
+          city: city
+          street: street
+          timezone: timezone
+          state: state
+        id: id
+        email: email
+        registerDate: 2000-01-23T04:56:07.000+00:00
+    PageMetadata:
+      type: object
+      properties:
+        size:
+          type: integer
+          format: int64
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int64
+        number:
+          type: integer
+          format: int64
+      example:
+        number: 5
+        size: 0
+        totalPages: 1
+        totalElements: 6
+    PagedModelEntityModelUserV2DTO:
+      type: object
+      properties:
+        _embedded:
+          $ref: "#/components/schemas/PagedModelEntityModelUserV2DTO__embedded"
+        _links:
+          $ref: "#/components/schemas/Links"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      example:
+        _embedded:
+          userV2DTOList:
+          - _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            fullName: fullName
+            dateOfBirth: 2000-01-23
+            title: title
+            modelCount: 0
+            picture: picture
+            apiVersion: apiVersion
+            evaluationCount: 6
+            phone: phone
+            organization: organization
+            location:
+              country: country
+              city: city
+              street: street
+              timezone: timezone
+              state: state
+            id: id
+            email: email
+            registerDate: 2000-01-23T04:56:07.000+00:00
+          - _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            fullName: fullName
+            dateOfBirth: 2000-01-23
+            title: title
+            modelCount: 0
+            picture: picture
+            apiVersion: apiVersion
+            evaluationCount: 6
+            phone: phone
+            organization: organization
+            location:
+              country: country
+              city: city
+              street: street
+              timezone: timezone
+              state: state
+            id: id
+            email: email
+            registerDate: 2000-01-23T04:56:07.000+00:00
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        page:
+          number: 5
+          size: 0
+          totalPages: 1
+          totalElements: 6
+    EntityModelModelV2DTO:
+      type: object
+      properties:
+        id:
+          type: string
+        apiVersion:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        framework:
+          type: string
+        version:
+          type: string
+        artifactUrl:
+          type: string
+        downloads:
+          type: integer
+          format: int32
+        tags:
+          type: array
+          items:
+            type: string
+        publishDate:
+          type: string
+          format: date-time
+        owner:
+          $ref: "#/components/schemas/UserPreview"
+        evaluationCount:
+          type: integer
+          format: int64
+        bestMetrics:
+          type: object
+          additionalProperties:
+            type: number
+            format: float
+        _links:
+          $ref: "#/components/schemas/Links"
+      example:
+        owner:
+          firstName: firstName
+          lastName: lastName
+          id: id
+          title: title
+          picture: picture
+        bestMetrics:
+          key: 1.4658129
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        publishDate: 2000-01-23T04:56:07.000+00:00
+        description: description
+        version: version
+        tags:
+        - tags
+        - tags
+        apiVersion: apiVersion
+        framework: framework
+        evaluationCount: 6
+        downloads: 0
+        name: name
+        artifactUrl: artifactUrl
+        id: id
+    PagedModelEntityModelModelV2DTO:
+      type: object
+      properties:
+        _embedded:
+          $ref: "#/components/schemas/PagedModelEntityModelModelV2DTO__embedded"
+        _links:
+          $ref: "#/components/schemas/Links"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      example:
+        _embedded:
+          modelV2DTOList:
+          - owner:
+              firstName: firstName
+              lastName: lastName
+              id: id
+              title: title
+              picture: picture
+            bestMetrics:
+              key: 1.4658129
+            _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            publishDate: 2000-01-23T04:56:07.000+00:00
+            description: description
+            version: version
+            tags:
+            - tags
+            - tags
+            apiVersion: apiVersion
+            framework: framework
+            evaluationCount: 6
+            downloads: 0
+            name: name
+            artifactUrl: artifactUrl
+            id: id
+          - owner:
+              firstName: firstName
+              lastName: lastName
+              id: id
+              title: title
+              picture: picture
+            bestMetrics:
+              key: 1.4658129
+            _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            publishDate: 2000-01-23T04:56:07.000+00:00
+            description: description
+            version: version
+            tags:
+            - tags
+            - tags
+            apiVersion: apiVersion
+            framework: framework
+            evaluationCount: 6
+            downloads: 0
+            name: name
+            artifactUrl: artifactUrl
+            id: id
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        page:
+          number: 5
+          size: 0
+          totalPages: 1
+          totalElements: 6
+    EntityModelEvaluationV2DTO:
+      type: object
+      properties:
+        id:
+          type: string
+        apiVersion:
+          type: string
+        metric:
+          type: string
+        value:
+          type: number
+          format: float
+        datasetName:
+          type: string
+        comment:
+          type: string
+        publishDate:
+          type: string
+          format: date-time
+        author:
+          $ref: "#/components/schemas/UserPreview"
+        modelId:
+          type: string
+        modelName:
+          type: string
+        modelFramework:
+          type: string
+        _links:
+          $ref: "#/components/schemas/Links"
+      example:
+        modelName: modelName
+        apiVersion: apiVersion
+        metric: metric
+        modelId: modelId
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        author:
+          firstName: firstName
+          lastName: lastName
+          id: id
+          title: title
+          picture: picture
+        datasetName: datasetName
+        publishDate: 2000-01-23T04:56:07.000+00:00
+        comment: comment
+        id: id
+        modelFramework: modelFramework
+        value: 0.8008282
+    PagedModelEntityModelEvaluationV2DTO:
+      type: object
+      properties:
+        _embedded:
+          $ref: "#/components/schemas/PagedModelEntityModelEvaluationV2DTO__embedded"
+        _links:
+          $ref: "#/components/schemas/Links"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      example:
+        _embedded:
+          evaluationV2DTOList:
+          - modelName: modelName
+            apiVersion: apiVersion
+            metric: metric
+            modelId: modelId
+            _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            author:
+              firstName: firstName
+              lastName: lastName
+              id: id
+              title: title
+              picture: picture
+            datasetName: datasetName
+            publishDate: 2000-01-23T04:56:07.000+00:00
+            comment: comment
+            id: id
+            modelFramework: modelFramework
+            value: 0.8008282
+          - modelName: modelName
+            apiVersion: apiVersion
+            metric: metric
+            modelId: modelId
+            _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            author:
+              firstName: firstName
+              lastName: lastName
+              id: id
+              title: title
+              picture: picture
+            datasetName: datasetName
+            publishDate: 2000-01-23T04:56:07.000+00:00
+            comment: comment
+            id: id
+            modelFramework: modelFramework
+            value: 0.8008282
+        _links: null
+        page:
+          number: 5
+          size: 0
+          totalPages: 1
+          totalElements: 6
+    PagedModelEntityModelUser:
+      type: object
+      properties:
+        _embedded:
+          $ref: "#/components/schemas/PagedModelEntityModelUser__embedded"
+        _links:
+          $ref: "#/components/schemas/Links"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      example:
+        _embedded:
+          userList:
+          - firstName: firstName
+            lastName: lastName
+            phone: phone
+            _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            organization: organization
+            dateOfBirth: 2000-01-23
+            location:
+              country: country
+              city: city
+              street: street
+              timezone: timezone
+              state: state
+            id: id
+            title: title
+            email: email
+            picture: picture
+            registerDate: 2000-01-23T04:56:07.000+00:00
+          - firstName: firstName
+            lastName: lastName
+            phone: phone
+            _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            organization: organization
+            dateOfBirth: 2000-01-23
+            location:
+              country: country
+              city: city
+              street: street
+              timezone: timezone
+              state: state
+            id: id
+            title: title
+            email: email
+            picture: picture
+            registerDate: 2000-01-23T04:56:07.000+00:00
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        page:
+          number: 5
+          size: 0
+          totalPages: 1
+          totalElements: 6
+    EntityModelModelPreviewDTO:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        framework:
+          type: string
+        version:
+          type: string
+        downloads:
+          type: integer
+          format: int32
+        tags:
+          type: array
+          items:
+            type: string
+        publishDate:
+          type: string
+          format: date-time
+        owner:
+          $ref: "#/components/schemas/UserPreview"
+        _links:
+          $ref: "#/components/schemas/Links"
+      example:
+        owner:
+          firstName: firstName
+          lastName: lastName
+          id: id
+          title: title
+          picture: picture
+        framework: framework
+        downloads: 0
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        name: name
+        publishDate: 2000-01-23T04:56:07.000+00:00
+        description: description
+        id: id
+        version: version
+        tags:
+        - tags
+        - tags
+    PagedModelEntityModelModelPreviewDTO:
+      type: object
+      properties:
+        _embedded:
+          $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO__embedded"
+        _links:
+          $ref: "#/components/schemas/Links"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      example:
+        _embedded:
+          modelPreviewDTOList:
+          - owner:
+              firstName: firstName
+              lastName: lastName
+              id: id
+              title: title
+              picture: picture
+            framework: framework
+            downloads: 0
+            _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            name: name
+            publishDate: 2000-01-23T04:56:07.000+00:00
+            description: description
+            id: id
+            version: version
+            tags:
+            - tags
+            - tags
+          - owner:
+              firstName: firstName
+              lastName: lastName
+              id: id
+              title: title
+              picture: picture
+            framework: framework
+            downloads: 0
+            _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            name: name
+            publishDate: 2000-01-23T04:56:07.000+00:00
+            description: description
+            id: id
+            version: version
+            tags:
+            - tags
+            - tags
+        _links: null
+        page:
+          number: 5
+          size: 0
+          totalPages: 1
+          totalElements: 6
+    PagedModelEntityModelEvaluation:
+      type: object
+      properties:
+        _embedded:
+          $ref: "#/components/schemas/PagedModelEntityModelEvaluation__embedded"
+        _links:
+          $ref: "#/components/schemas/Links"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+      example:
+        _embedded:
+          evaluationList:
+          - metric: metric
+            _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            author:
+              firstName: firstName
+              lastName: lastName
+              phone: phone
+              organization: organization
+              dateOfBirth: 2000-01-23
+              location:
+                country: country
+                city: city
+                street: street
+                timezone: timezone
+                state: state
+              id: id
+              title: title
+              email: email
+              picture: picture
+              registerDate: 2000-01-23T04:56:07.000+00:00
+            datasetName: datasetName
+            publishDate: 2000-01-23T04:56:07.000+00:00
+            comment: comment
+            model:
+              owner: null
+              framework: framework
+              downloads: 6
+              name: name
+              publishDate: 2000-01-23T04:56:07.000+00:00
+              description: description
+              artifactUrl: artifactUrl
+              id: id
+              version: version
+              tags:
+              - tags
+              - tags
+            id: id
+            value: 0.8008282
+          - metric: metric
+            _links:
+              key:
+                hreflang: hreflang
+                templated: true
+                profile: profile
+                name: name
+                href: href
+                title: title
+                type: type
+                deprecation: deprecation
+            author:
+              firstName: firstName
+              lastName: lastName
+              phone: phone
+              organization: organization
+              dateOfBirth: 2000-01-23
+              location:
+                country: country
+                city: city
+                street: street
+                timezone: timezone
+                state: state
+              id: id
+              title: title
+              email: email
+              picture: picture
+              registerDate: 2000-01-23T04:56:07.000+00:00
+            datasetName: datasetName
+            publishDate: 2000-01-23T04:56:07.000+00:00
+            comment: comment
+            model:
+              owner: null
+              framework: framework
+              downloads: 6
+              name: name
+              publishDate: 2000-01-23T04:56:07.000+00:00
+              description: description
+              artifactUrl: artifactUrl
+              id: id
+              version: version
+              tags:
+              - tags
+              - tags
+            id: id
+            value: 0.8008282
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+        page:
+          number: 5
+          size: 0
+          totalPages: 1
+          totalElements: 6
+    EntityModelMapStringString:
+      type: object
+      properties:
+        _links:
+          $ref: "#/components/schemas/Links"
+      example:
+        _links:
+          key:
+            hreflang: hreflang
+            templated: true
+            profile: profile
+            name: name
+            href: href
+            title: title
+            type: type
+            deprecation: deprecation
+    Link:
+      type: object
+      properties:
+        href:
+          type: string
+        hreflang:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+        deprecation:
+          type: string
+        profile:
+          type: string
+        name:
+          type: string
+        templated:
+          type: boolean
+      example:
+        hreflang: hreflang
+        templated: true
+        profile: profile
+        name: name
+        href: href
+        title: title
+        type: type
+        deprecation: deprecation
+    Links:
+      type: object
+      additionalProperties:
+        $ref: "#/components/schemas/Link"
+    inline_response_200:
+      oneOf:
+      - $ref: "#/components/schemas/EntityModelUserV2DTO"
+      - $ref: "#/components/schemas/EntityModelUser"
+    inline_response_200_1:
+      oneOf:
+      - $ref: "#/components/schemas/EntityModelModelV2DTO"
+      - $ref: "#/components/schemas/EntityModelModelFullDTO"
+    inline_response_200_2:
+      oneOf:
+      - $ref: "#/components/schemas/PagedModelEntityModelUserV2DTO"
+      - $ref: "#/components/schemas/PagedModelEntityModelUser"
+    inline_response_200_3:
+      oneOf:
+      - $ref: "#/components/schemas/PagedModelEntityModelModelV2DTO"
+      - $ref: "#/components/schemas/PagedModelEntityModelModelPreviewDTO"
+    inline_response_200_4:
+      oneOf:
+      - $ref: "#/components/schemas/PagedModelEntityModelEvaluationV2DTO"
+      - $ref: "#/components/schemas/PagedModelEntityModelEvaluation"
+    inline_response_200_5:
+      oneOf:
+      - $ref: "#/components/schemas/EntityModelEvaluationV2DTO"
+      - $ref: "#/components/schemas/EntityModelEvaluation"
+    PagedModelEntityModelUserV2DTO__embedded:
+      type: object
+      properties:
+        userV2DTOList:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntityModelUserV2DTO"
+      example:
+        userV2DTOList:
+        - _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          fullName: fullName
+          dateOfBirth: 2000-01-23
+          title: title
+          modelCount: 0
+          picture: picture
+          apiVersion: apiVersion
+          evaluationCount: 6
+          phone: phone
+          organization: organization
+          location:
+            country: country
+            city: city
+            street: street
+            timezone: timezone
+            state: state
+          id: id
+          email: email
+          registerDate: 2000-01-23T04:56:07.000+00:00
+        - _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          fullName: fullName
+          dateOfBirth: 2000-01-23
+          title: title
+          modelCount: 0
+          picture: picture
+          apiVersion: apiVersion
+          evaluationCount: 6
+          phone: phone
+          organization: organization
+          location:
+            country: country
+            city: city
+            street: street
+            timezone: timezone
+            state: state
+          id: id
+          email: email
+          registerDate: 2000-01-23T04:56:07.000+00:00
+    PagedModelEntityModelModelV2DTO__embedded:
+      type: object
+      properties:
+        modelV2DTOList:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntityModelModelV2DTO"
+      example:
+        modelV2DTOList:
+        - owner:
+            firstName: firstName
+            lastName: lastName
+            id: id
+            title: title
+            picture: picture
+          bestMetrics:
+            key: 1.4658129
+          _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          publishDate: 2000-01-23T04:56:07.000+00:00
+          description: description
+          version: version
+          tags:
+          - tags
+          - tags
+          apiVersion: apiVersion
+          framework: framework
+          evaluationCount: 6
+          downloads: 0
+          name: name
+          artifactUrl: artifactUrl
+          id: id
+        - owner:
+            firstName: firstName
+            lastName: lastName
+            id: id
+            title: title
+            picture: picture
+          bestMetrics:
+            key: 1.4658129
+          _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          publishDate: 2000-01-23T04:56:07.000+00:00
+          description: description
+          version: version
+          tags:
+          - tags
+          - tags
+          apiVersion: apiVersion
+          framework: framework
+          evaluationCount: 6
+          downloads: 0
+          name: name
+          artifactUrl: artifactUrl
+          id: id
+    PagedModelEntityModelEvaluationV2DTO__embedded:
+      type: object
+      properties:
+        evaluationV2DTOList:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntityModelEvaluationV2DTO"
+      example:
+        evaluationV2DTOList:
+        - modelName: modelName
+          apiVersion: apiVersion
+          metric: metric
+          modelId: modelId
+          _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          author:
+            firstName: firstName
+            lastName: lastName
+            id: id
+            title: title
+            picture: picture
+          datasetName: datasetName
+          publishDate: 2000-01-23T04:56:07.000+00:00
+          comment: comment
+          id: id
+          modelFramework: modelFramework
+          value: 0.8008282
+        - modelName: modelName
+          apiVersion: apiVersion
+          metric: metric
+          modelId: modelId
+          _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          author:
+            firstName: firstName
+            lastName: lastName
+            id: id
+            title: title
+            picture: picture
+          datasetName: datasetName
+          publishDate: 2000-01-23T04:56:07.000+00:00
+          comment: comment
+          id: id
+          modelFramework: modelFramework
+          value: 0.8008282
+    PagedModelEntityModelUser__embedded:
+      type: object
+      properties:
+        userList:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntityModelUser"
+      example:
+        userList:
+        - firstName: firstName
+          lastName: lastName
+          phone: phone
+          _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          organization: organization
+          dateOfBirth: 2000-01-23
+          location:
+            country: country
+            city: city
+            street: street
+            timezone: timezone
+            state: state
+          id: id
+          title: title
+          email: email
+          picture: picture
+          registerDate: 2000-01-23T04:56:07.000+00:00
+        - firstName: firstName
+          lastName: lastName
+          phone: phone
+          _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          organization: organization
+          dateOfBirth: 2000-01-23
+          location:
+            country: country
+            city: city
+            street: street
+            timezone: timezone
+            state: state
+          id: id
+          title: title
+          email: email
+          picture: picture
+          registerDate: 2000-01-23T04:56:07.000+00:00
+    PagedModelEntityModelModelPreviewDTO__embedded:
+      type: object
+      properties:
+        modelPreviewDTOList:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntityModelModelPreviewDTO"
+      example:
+        modelPreviewDTOList:
+        - owner:
+            firstName: firstName
+            lastName: lastName
+            id: id
+            title: title
+            picture: picture
+          framework: framework
+          downloads: 0
+          _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          name: name
+          publishDate: 2000-01-23T04:56:07.000+00:00
+          description: description
+          id: id
+          version: version
+          tags:
+          - tags
+          - tags
+        - owner:
+            firstName: firstName
+            lastName: lastName
+            id: id
+            title: title
+            picture: picture
+          framework: framework
+          downloads: 0
+          _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          name: name
+          publishDate: 2000-01-23T04:56:07.000+00:00
+          description: description
+          id: id
+          version: version
+          tags:
+          - tags
+          - tags
+    PagedModelEntityModelEvaluation__embedded:
+      type: object
+      properties:
+        evaluationList:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntityModelEvaluation"
+      example:
+        evaluationList:
+        - metric: metric
+          _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          author:
+            firstName: firstName
+            lastName: lastName
+            phone: phone
+            organization: organization
+            dateOfBirth: 2000-01-23
+            location:
+              country: country
+              city: city
+              street: street
+              timezone: timezone
+              state: state
+            id: id
+            title: title
+            email: email
+            picture: picture
+            registerDate: 2000-01-23T04:56:07.000+00:00
+          datasetName: datasetName
+          publishDate: 2000-01-23T04:56:07.000+00:00
+          comment: comment
+          model:
+            owner: null
+            framework: framework
+            downloads: 6
+            name: name
+            publishDate: 2000-01-23T04:56:07.000+00:00
+            description: description
+            artifactUrl: artifactUrl
+            id: id
+            version: version
+            tags:
+            - tags
+            - tags
+          id: id
+          value: 0.8008282
+        - metric: metric
+          _links:
+            key:
+              hreflang: hreflang
+              templated: true
+              profile: profile
+              name: name
+              href: href
+              title: title
+              type: type
+              deprecation: deprecation
+          author:
+            firstName: firstName
+            lastName: lastName
+            phone: phone
+            organization: organization
+            dateOfBirth: 2000-01-23
+            location:
+              country: country
+              city: city
+              street: street
+              timezone: timezone
+              state: state
+            id: id
+            title: title
+            email: email
+            picture: picture
+            registerDate: 2000-01-23T04:56:07.000+00:00
+          datasetName: datasetName
+          publishDate: 2000-01-23T04:56:07.000+00:00
+          comment: comment
+          model:
+            owner: null
+            framework: framework
+            downloads: 6
+            name: name
+            publishDate: 2000-01-23T04:56:07.000+00:00
+            description: description
+            artifactUrl: artifactUrl
+            id: id
+            version: version
+            tags:
+            - tags
+            - tags
+          id: id
+          value: 0.8008282
+

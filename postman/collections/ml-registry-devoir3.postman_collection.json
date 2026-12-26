@@ -1,0 +1,596 @@
+{
+  "info": {
+    "name": "ML Registry API - Devoir 3",
+    "description": "Collection Postman complète pour tester toutes les fonctionnalités avancées du Devoir 3 (pagination, tri, filtrage, recherche, versionnement, négociation de contenu avec coefficients q, CORS, cache HTTP, compression gzip/deflate avec q, i18n FR/EN et dates, HATEOAS niveau 3, Swagger/OpenAPI).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Init & HATEOAS Racine",
+      "item": [
+        {
+          "name": "GET /api (Point d'entrée HATEOAS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Header X-API-Version: 1', () => pm.expect(pm.response.headers.get('X-API-Version')).to.eql('1'));",
+                  "const json = pm.response.json();",
+                  "pm.test('HATEOAS links présents (Niveau 3)', () => {",
+                  "  pm.expect(json._links).to.have.all.keys('self','users','models','evaluations','version-v1','version-v2','swagger-ui','openapi-spec');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api"
+          }
+        },
+        {
+          "name": "GET /api/users (capture userId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json._embedded && json._embedded.userList && json._embedded.userList.length > 0) {",
+                  "  pm.environment.set('userId', json._embedded.userList[0].id);",
+                  "}",
+                  "pm.test('userId récupéré', () => pm.expect(pm.environment.get('userId')).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users?page=0&size=1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Pagination, Tri, Filtrage & Recherche",
+      "item": [
+        {
+          "name": "Pagination & Tri (name ASC, page 0, size 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Page size = 2', () => pm.expect(json.page.size).to.eql(2));",
+                  "pm.test('Total = 5 modèles', () => pm.expect(json.page.totalElements).to.eql(5));",
+                  "pm.test('Tri alphabétique ASC', () => pm.expect(json._embedded.modelPreviewDTOList[0].name).to.eql('Diabetes Prediction'));",
+                  "pm.test('Liens pagination (self, first, next, last)', () => pm.expect(json._links).to.have.all.keys('self','first','next','last'));",
+                  "pm.environment.set('modelId', json._embedded.modelPreviewDTOList[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/models?page=0&size=2&sortBy=name&direction=asc"
+          }
+        },
+        {
+          "name": "Filtrage par framework (pytorch)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json()._embedded.modelPreviewDTOList;",
+                  "pm.test('2 modèles pytorch', () => pm.expect(list.length).to.eql(2));",
+                  "pm.test('Tous pytorch', () => list.forEach(m => pm.expect(m.framework).to.eql('pytorch')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/models?framework=pytorch"
+          }
+        },
+        {
+          "name": "Filtrage par métrique (accuracy >= 0.94)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json()._embedded.modelPreviewDTOList;",
+                  "pm.test('2 modèles trouvés', () => pm.expect(list.length).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/models?metric=accuracy&minMetricValue=0.94"
+          }
+        },
+        {
+          "name": "Recherche sur nom/description (search=prediction)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json()._embedded.modelPreviewDTOList;",
+                  "pm.test('2 résultats pour prediction', () => pm.expect(list.length).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/models?search=prediction"
+          }
+        },
+        {
+          "name": "Tri invalide (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Message FR localisé', () => pm.expect(pm.response.json().error).to.eql('Requête invalide'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept-Language", "value": "fr" }],
+            "url": "{{baseUrl}}/api/models?sortBy=unknownField"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Versionnement de l'API (URI & Header)",
+      "item": [
+        {
+          "name": "URI Versioning - v1 (/api/v1/models/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('X-API-Version: 1', () => pm.expect(pm.response.headers.get('X-API-Version')).to.eql('1'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/models/{{modelId}}"
+          }
+        },
+        {
+          "name": "URI Versioning - v2 (/api/v2/models/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('X-API-Version: 2', () => pm.expect(pm.response.headers.get('X-API-Version')).to.eql('2'));",
+                  "const json = pm.response.json();",
+                  "pm.test('Champs enrichis v2 présents', () => {",
+                  "  pm.expect(json.apiVersion).to.eql('v2');",
+                  "  pm.expect(json).to.have.property('evaluationCount');",
+                  "  pm.expect(json).to.have.property('bestMetrics');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v2/models/{{modelId}}"
+          }
+        },
+        {
+          "name": "Header Versioning - v2 (X-API-Version: 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('X-API-Version: 2', () => pm.expect(pm.response.headers.get('X-API-Version')).to.eql('2'));",
+                  "pm.test('Payload v2 retourné', () => pm.expect(pm.response.json().apiVersion).to.eql('v2'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Version", "value": "2" }],
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Négociation de Contenu (coefficients q)",
+      "item": [
+        {
+          "name": "JSON préféré (q=0.9 vs XML q=0.5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json;q=0.9, application/xml;q=0.5" }],
+            "url": "{{baseUrl}}/api/models?size=1"
+          }
+        },
+        {
+          "name": "HAL+JSON préféré",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type HAL+JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/hal+json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/hal+json;q=1.0, application/xml;q=0.3" }],
+            "url": "{{baseUrl}}/api/models?size=1"
+          }
+        },
+        {
+          "name": "XML préféré (q=0.9 vs JSON q=0.5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type XML', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml'));",
+                  "pm.test('Contient balise <PagedModel>', () => pm.expect(pm.response.text()).to.include('<PagedModel>'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/xml;q=0.9, application/json;q=0.5" }],
+            "url": "{{baseUrl}}/api/models?size=1"
+          }
+        },
+        {
+          "name": "CSV préféré (q=0.9 vs JSON q=0.4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type CSV', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'));",
+                  "pm.test('En-têtes CSV présents', () => pm.expect(pm.response.text()).to.include('framework,id,name'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "text/csv;q=0.9, application/json;q=0.4" }],
+            "url": "{{baseUrl}}/api/models?size=2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - CORS",
+      "item": [
+        {
+          "name": "Preflight OPTIONS - Origine autorisée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Access-Control-Allow-Origin OK', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql(pm.environment.get('allowedOrigin')));",
+                  "pm.test('Allow-Credentials true', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Credentials')).to.eql('true'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              { "key": "Origin", "value": "{{allowedOrigin}}" },
+              { "key": "Access-Control-Request-Method", "value": "GET" },
+              { "key": "Access-Control-Request-Headers", "value": "X-API-Version,Accept-Language" }
+            ],
+            "url": "{{baseUrl}}/api/models"
+          }
+        },
+        {
+          "name": "GET - Origine non autorisée (403 Forbidden)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Origin", "value": "{{deniedOrigin}}" }],
+            "url": "{{baseUrl}}/api/models"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Mise en Cache HTTP",
+      "item": [
+        {
+          "name": "GET /api/models (en-têtes cache combinés)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Cache-Control présent', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('max-age=60'));",
+                  "pm.test('ETag présent', () => pm.expect(pm.response.headers.has('ETag')).to.be.true);",
+                  "pm.test('Last-Modified présent', () => pm.expect(pm.response.headers.has('Last-Modified')).to.be.true);",
+                  "pm.test('Expires présent', () => pm.expect(pm.response.headers.has('Expires')).to.be.true);",
+                  "pm.test('Vary présent', () => pm.expect(pm.response.headers.has('Vary')).to.be.true);",
+                  "pm.environment.set('etag', pm.response.headers.get('ETag'));",
+                  "pm.environment.set('lastModified', pm.response.headers.get('Last-Modified'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/models"
+          }
+        },
+        {
+          "name": "Validation ETag (If-None-Match -> 304)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 304 Not Modified', () => pm.response.to.have.status(304));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "If-None-Match", "value": "{{etag}}" }],
+            "url": "{{baseUrl}}/api/models"
+          }
+        },
+        {
+          "name": "Validation Last-Modified (If-Modified-Since -> 304)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 304 Not Modified', () => pm.response.to.have.status(304));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "If-Modified-Since", "value": "{{lastModified}}" }],
+            "url": "{{baseUrl}}/api/models"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Compression HTTP GET (gzip & deflate)",
+      "item": [
+        {
+          "name": "gzip préféré (q=0.9 vs deflate q=0.5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Encoding: gzip', () => pm.expect(pm.response.headers.get('Content-Encoding')).to.eql('gzip'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept-Encoding", "value": "gzip;q=0.9, deflate;q=0.5" }],
+            "url": "{{baseUrl}}/api/models"
+          }
+        },
+        {
+          "name": "deflate préféré (q=0.9 vs gzip q=0.5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Encoding: deflate', () => pm.expect(pm.response.headers.get('Content-Encoding')).to.eql('deflate'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept-Encoding", "value": "gzip;q=0.5, deflate;q=0.9" }],
+            "url": "{{baseUrl}}/api/models"
+          }
+        },
+        {
+          "name": "Sans compression (gzip;q=0, deflate;q=0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Pas de Content-Encoding', () => pm.expect(pm.response.headers.get('Content-Encoding')).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept-Encoding", "value": "gzip;q=0, deflate;q=0" }],
+            "url": "{{baseUrl}}/api/models"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Internationalisation (i18n FR/EN & Dates)",
+      "item": [
+        {
+          "name": "Français (Accept-Language: fr)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Language: fr', () => pm.expect(pm.response.headers.get('Content-Language')).to.eql('fr'));",
+                  "const dob = pm.response.json()._embedded.userList[0].dateOfBirth;",
+                  "pm.test('Date FR (dd/MM/yyyy)', () => pm.expect(dob).to.match(/^\\d{2}\\/\\d{2}\\/\\d{4}$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept-Language", "value": "fr" }],
+            "url": "{{baseUrl}}/api/users?size=1"
+          }
+        },
+        {
+          "name": "Anglais (Accept-Language: en;q=0.9, fr;q=0.5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Language: en', () => pm.expect(pm.response.headers.get('Content-Language')).to.eql('en'));",
+                  "const reg = pm.response.json()._embedded.userList[0].registerDate;",
+                  "pm.test('DateTime EN (AM/PM)', () => pm.expect(reg).to.match(/(AM|PM)$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept-Language", "value": "en;q=0.9, fr;q=0.5" }],
+            "url": "{{baseUrl}}/api/users?size=1"
+          }
+        },
+        {
+          "name": "Erreur localisée EN (sortBy invalide)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Message EN', () => pm.expect(pm.response.json().error).to.eql('Invalid request'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept-Language", "value": "en" }],
+            "url": "{{baseUrl}}/api/models?sortBy=invalid"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Swagger UI & OpenAPI",
+      "item": [
+        {
+          "name": "GET /v3/api-docs (OpenAPI 3.0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('OpenAPI 3.0.x', () => pm.expect(json.openapi).to.match(/^3\\.0\\./));",
+                  "pm.test('Titre ML Registry REST API', () => pm.expect(json.info.title).to.eql('ML Registry REST API'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v3/api-docs"
+          }
+        },
+        {
+          "name": "GET /swagger-ui/index.html",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Contient Swagger UI', () => pm.expect(pm.response.text()).to.include('Swagger UI'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/swagger-ui/index.html"
+          }
+        }
+      ]
+    }
+  ]
+}
