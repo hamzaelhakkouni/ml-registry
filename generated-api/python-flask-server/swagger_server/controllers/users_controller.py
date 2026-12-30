@@ -17,7 +17,7 @@ def create_user(body):  # noqa: E501
 
      # noqa: E501
 
-    :param body: 
+    :param body:
     :type body: dict | bytes
 
     :rtype: EntityModelUser
@@ -32,7 +32,7 @@ def create_user1(body):  # noqa: E501
 
      # noqa: E501
 
-    :param body: 
+    :param body:
     :type body: dict | bytes
 
     :rtype: EntityModelUser
@@ -47,7 +47,7 @@ def create_user2(body):  # noqa: E501
 
      # noqa: E501
 
-    :param body: 
+    :param body:
     :type body: dict | bytes
 
     :rtype: EntityModelUser
@@ -62,7 +62,7 @@ def delete_user(id):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelMapStringString
@@ -75,7 +75,7 @@ def delete_user1(id):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelMapStringString
@@ -88,7 +88,7 @@ def delete_user2(id):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelMapStringString
@@ -101,7 +101,7 @@ def get_all_users(x_api_version, page=None, size=None, sort_by=None, direction=N
 
     Supporte pagination, tri, filtrage (organization, city, country) et recherche (firstName, lastName, email). Versionnement via /api/v1/users ou en-tête X-API-Version: 1. # noqa: E501
 
-    :param x_api_version: 
+    :param x_api_version:
     :type x_api_version: str
     :param page: Numéro de page (0-based)
     :type page: int
@@ -157,21 +157,21 @@ def get_all_users_v2_uri(page=None, size=None, sort_by=None, direction=None, org
 
     Retourne un format enrichi v2 avec fullName, modelCount et evaluationCount. # noqa: E501
 
-    :param page: 
+    :param page:
     :type page: int
-    :param size: 
+    :param size:
     :type size: int
-    :param sort_by: 
+    :param sort_by:
     :type sort_by: str
-    :param direction: 
+    :param direction:
     :type direction: str
-    :param organization: 
+    :param organization:
     :type organization: str
-    :param city: 
+    :param city:
     :type city: str
-    :param country: 
+    :param country:
     :type country: str
-    :param search: 
+    :param search:
     :type search: str
 
     :rtype: PagedModelEntityModelUserV2DTO
@@ -184,7 +184,7 @@ def get_user_by_id_v2_uri(id):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelUserV2DTO
@@ -197,9 +197,9 @@ def get_users_by_id(id, x_api_version):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
-    :param x_api_version: 
+    :param x_api_version:
     :type x_api_version: str
 
     :rtype: InlineResponse200
@@ -212,7 +212,7 @@ def get_users_by_id1(id):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelUser
@@ -225,9 +225,9 @@ def update_user(body, id):  # noqa: E501
 
      # noqa: E501
 
-    :param body: 
+    :param body:
     :type body: dict | bytes
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelUser
@@ -242,9 +242,9 @@ def update_user1(body, id):  # noqa: E501
 
      # noqa: E501
 
-    :param body: 
+    :param body:
     :type body: dict | bytes
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelUser
@@ -259,9 +259,9 @@ def update_user2(body, id):  # noqa: E501
 
      # noqa: E501
 
-    :param body: 
+    :param body:
     :type body: dict | bytes
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelUser

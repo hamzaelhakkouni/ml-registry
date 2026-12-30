@@ -17,7 +17,7 @@ def create_evaluation(body):  # noqa: E501
 
      # noqa: E501
 
-    :param body: 
+    :param body:
     :type body: dict | bytes
 
     :rtype: EntityModelEvaluation
@@ -32,7 +32,7 @@ def create_evaluation1(body):  # noqa: E501
 
      # noqa: E501
 
-    :param body: 
+    :param body:
     :type body: dict | bytes
 
     :rtype: EntityModelEvaluation
@@ -47,7 +47,7 @@ def create_evaluation2(body):  # noqa: E501
 
      # noqa: E501
 
-    :param body: 
+    :param body:
     :type body: dict | bytes
 
     :rtype: EntityModelEvaluation
@@ -62,7 +62,7 @@ def delete_evaluation(id):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelMapStringString
@@ -75,7 +75,7 @@ def delete_evaluation1(id):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelMapStringString
@@ -88,7 +88,7 @@ def delete_evaluation2(id):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelMapStringString
@@ -101,7 +101,7 @@ def get_all_evaluation(x_api_version, page=None, size=None, sort_by=None, direct
 
     Supporte pagination, tri, filtrage (metric, datasetName, minValue, maxValue, modelId, authorId) et recherche (comment, datasetName, metric). # noqa: E501
 
-    :param x_api_version: 
+    :param x_api_version:
     :type x_api_version: str
     :param page: Numéro de page (0-based)
     :type page: int
@@ -169,27 +169,27 @@ def get_all_evaluation_v2_uri(page=None, size=None, sort_by=None, direction=None
 
     Format enrichi v2 avec modelId, modelName, modelFramework et author compact. # noqa: E501
 
-    :param page: 
+    :param page:
     :type page: int
-    :param size: 
+    :param size:
     :type size: int
-    :param sort_by: 
+    :param sort_by:
     :type sort_by: str
-    :param direction: 
+    :param direction:
     :type direction: str
-    :param metric: 
+    :param metric:
     :type metric: str
-    :param dataset_name: 
+    :param dataset_name:
     :type dataset_name: str
-    :param min_value: 
+    :param min_value:
     :type min_value: float
-    :param max_value: 
+    :param max_value:
     :type max_value: float
-    :param model_id: 
+    :param model_id:
     :type model_id: str
-    :param author_id: 
+    :param author_id:
     :type author_id: str
-    :param search: 
+    :param search:
     :type search: str
 
     :rtype: PagedModelEntityModelEvaluationV2DTO
@@ -202,7 +202,7 @@ def get_evaluation_by_id(id):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelEvaluation
@@ -215,9 +215,9 @@ def get_evaluation_by_id1(id, x_api_version):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
-    :param x_api_version: 
+    :param x_api_version:
     :type x_api_version: str
 
     :rtype: InlineResponse2005
@@ -230,7 +230,7 @@ def get_evaluation_by_id_v2_uri(id):  # noqa: E501
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
 
     :rtype: EntityModelEvaluationV2DTO
@@ -243,15 +243,15 @@ def get_evaluation_by_model(id, page=None, size=None, sort_by=None, direction=No
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
-    :param page: 
+    :param page:
     :type page: int
-    :param size: 
+    :param size:
     :type size: int
-    :param sort_by: 
+    :param sort_by:
     :type sort_by: str
-    :param direction: 
+    :param direction:
     :type direction: str
 
     :rtype: PagedModelEntityModelEvaluation
@@ -264,15 +264,15 @@ def get_evaluation_by_model1(id, page=None, size=None, sort_by=None, direction=N
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
-    :param page: 
+    :param page:
     :type page: int
-    :param size: 
+    :param size:
     :type size: int
-    :param sort_by: 
+    :param sort_by:
     :type sort_by: str
-    :param direction: 
+    :param direction:
     :type direction: str
 
     :rtype: PagedModelEntityModelEvaluation
@@ -285,15 +285,15 @@ def get_evaluation_by_model2(id, page=None, size=None, sort_by=None, direction=N
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
-    :param page: 
+    :param page:
     :type page: int
-    :param size: 
+    :param size:
     :type size: int
-    :param sort_by: 
+    :param sort_by:
     :type sort_by: str
-    :param direction: 
+    :param direction:
     :type direction: str
 
     :rtype: PagedModelEntityModelEvaluation
@@ -306,15 +306,15 @@ def get_evaluation_by_user(id, page=None, size=None, sort_by=None, direction=Non
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
-    :param page: 
+    :param page:
     :type page: int
-    :param size: 
+    :param size:
     :type size: int
-    :param sort_by: 
+    :param sort_by:
     :type sort_by: str
-    :param direction: 
+    :param direction:
     :type direction: str
 
     :rtype: PagedModelEntityModelEvaluation
@@ -327,15 +327,15 @@ def get_evaluation_by_user1(id, page=None, size=None, sort_by=None, direction=No
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
-    :param page: 
+    :param page:
     :type page: int
-    :param size: 
+    :param size:
     :type size: int
-    :param sort_by: 
+    :param sort_by:
     :type sort_by: str
-    :param direction: 
+    :param direction:
     :type direction: str
 
     :rtype: PagedModelEntityModelEvaluation
@@ -348,15 +348,15 @@ def get_evaluation_by_user2(id, page=None, size=None, sort_by=None, direction=No
 
      # noqa: E501
 
-    :param id: 
+    :param id:
     :type id: str
-    :param page: 
+    :param page:
     :type page: int
-    :param size: 
+    :param size:
     :type size: int
-    :param sort_by: 
+    :param sort_by:
     :type sort_by: str
-    :param direction: 
+    :param direction:
     :type direction: str
 
     :rtype: PagedModelEntityModelEvaluation
